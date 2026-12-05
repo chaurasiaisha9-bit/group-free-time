@@ -31,7 +31,21 @@ def find_free(busy, day_start, day_end):
 
     return free
 
-busy = read_busy("isha.csv", "Mon")
-free = find_free(busy, to_minutes("09:00"), to_minutes("17:00"))
-for start, end in free:
-    print(to_time(start), "-", to_time(end))
+def common_free(files, day, day_start, day_end):
+    # put everyone's busy slots together, then find the gaps
+    all_busy = []
+    for filename in files:
+        all_busy += read_busy(filename, day)
+    all_busy.sort()
+    return find_free(all_busy, day_start, day_end)
+
+files = ["isha.csv", "friend1.csv", "friend2.csv"]
+days = ["Mon", "Tue", "Wed", "Thu", "Fri"]
+
+for day in days:
+    print(day)
+    free = common_free(files, day, to_minutes("09:00"), to_minutes("17:00"))
+    if not free:
+        print("  no common free time")
+    for start, end in free:
+        print(f"  {to_time(start)} - {to_time(end)}")
