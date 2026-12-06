@@ -1,6 +1,6 @@
 # Group Free-Time Finder
 
-Live demo: https://chaurasiaisha9-bit.github.io/group-free-time/
+Live demo: https://freesyncc.netlify.app
 
 A small command-line tool that finds common free time slots from several people's class timetables. Useful for planning study sessions or group projects.
 
