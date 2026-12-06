@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Group Free-Time Finder</title>
+<style>
+:root{--bg:#EEF2F7;--ink:#1B2540;--muted:#5B667F;--panel:#fff;--line:#D5DCE8;--free:#FFC93C;--free-ink:#4A3500;--accent:#4C5BD4;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#111827;--ink:#E8ECF5;--muted:#9AA6BD;--panel:#1A2336;--line:#2B3650;--accent:#8E9BFF;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:32px 20px 56px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.1;margin:0 0 6px;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 24px;max-width:56ch}
+.summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:0 0 18px}
+.summary b{font-size:clamp(36px,7vw,56px);line-height:1;font-variant-numeric:tabular-nums;background:var(--free);color:var(--free-ink);padding:2px 12px;border-radius:12px}
+.summary span{font-size:18px}
+.longest{color:var(--muted);font-size:15px;width:100%}
+.controls{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.controls label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+select,input[type=range]{accent-color:var(--accent)}
+select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 6px}
+button,.filebtn{font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px 12px;cursor:pointer;transition:transform .15s,border-color .15s}
+button:hover,.filebtn:hover{border-color:var(--accent);transform:translateY(-1px)}
+button:focus-visible,.filebtn:focus-within,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
+.filebtn{position:relative}
+.people{display:flex;flex-wrap:wrap;gap:8px;min-height:34px;margin-bottom:14px}
+.chip{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px;font-size:14px}
+.chip i{width:12px;height:12px;border-radius:50%}
+.chip button{border:0;background:none;padding:0 6px;font-size:18px;line-height:1;color:var(--muted)}
+.chip button:hover{transform:none;color:var(--ink)}
+.scroll{overflow-x:auto;padding-bottom:6px}
+.board{display:grid;grid-template-columns:44px repeat(5,minmax(96px,1fr));gap:0 8px;min-width:600px}
+.head{font-weight:700;text-align:center;padding:0 0 8px}
+.times{position:relative;height:var(--h)}
+.times span{position:absolute;right:4px;transform:translateY(-50%);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.col{position:relative;height:var(--h);background-color:var(--panel);border-radius:12px;overflow:hidden;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--hr) - 1px),var(--line) calc(var(--hr) - 1px),var(--line) var(--hr))}
+.busy{position:absolute;border-radius:6px;opacity:.88;animation:drop .5s both}
+.free{position:absolute;left:3px;right:3px;background:var(--free);color:var(--free-ink);border-radius:9px;box-shadow:0 0 20px rgba(255,201,60,.55);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center;animation:sweep .7s cubic-bezier(.2,.8,.2,1) both;transition:transform .15s}
+.free:hover{transform:scale(1.03)}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 0}
+.nointro .busy{animation:none}
+@keyframes drop{from{opacity:0;transform:translateY(-10px)}to{opacity:.88;transform:none}}
+@keyframes sweep{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+@media (prefers-reduced-motion:reduce){.busy,.free{animation:none!important}.free,button,.filebtn{transition:none}}
+h2{font-size:22px;margin:32px 0 12px}
+.editor{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.card-head{display:flex;align-items:center;gap:8px}
+.card-head i{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.name{flex:1;min-width:0;font:inherit;font-weight:700;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:8px;padding:3px 6px}
+.name:hover,.name:focus{border-color:var(--line)}
+.slot{display:flex;gap:6px;align-items:center}
+.slot input[type=time]{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px 6px;min-width:0}
+.x{border:0;background:none;color:var(--muted);font-size:18px;line-height:1;padding:0 6px}
+.x:hover{transform:none;color:var(--ink);border:0}
+.hint{color:var(--muted);font-size:14px;margin:0}
+footer{margin-top:28px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <h1>When is everyone free?</h1>
+  <p class="sub">Add people and type in their classes, or load CSV files. The yellow gaps are the times nobody has class.</p>
+
+  <p class="summary" aria-live="polite"><b id="hours">0</b><span>hours free for everyone this week</span><span class="longest" id="longest"></span></p>
+
+  <div class="controls">
+    <label class="filebtn">Add CSV files<input type="file" id="files" accept=".csv" multiple></label>
+    <button id="addperson">Add person</button>
+    <button id="sample">Load sample timetables</button>
+    <button id="clear">Clear all</button>
+    <label>Day starts <select id="start"></select></label>
+    <label>Day ends <select id="end"></select></label>
+    <label>Min slot <input type="range" id="min" min="0" max="180" step="15" value="0"> <span id="minv">any length</span></label>
+  </div>
+
+  <div class="scroll"><div class="board" id="board"></div></div>
+
+  <h2>Timetables</h2>
+  <div class="editor" id="editor"></div>
+
+  <footer>CSV format: <code>day,start,end</code> with rows like <code>Mon,09:00,10:00</code>. Everything runs in your browser, so no files are uploaded anywhere. Your timetables are saved in this browser, so they're still here when you come back.</footer>
+</main>
+
+<script>
+const DAYS = ["Mon","Tue","Wed","Thu","Fri"];
+const COLORS = ["#4C5BD4","#1FA5A0","#E0567A","#8A5CC2","#E08A2E","#3E8E41"];
+const HR = 56; // pixels per hour
+const SAMPLE = {
+  isha: "day,start,end\nMon,09:00,10:00\nMon,11:00,12:30\nMon,14:00,15:00\nTue,10:00,11:00",
+  friend1: "day,start,end\nMon,10:00,11:00\nMon,13:00,14:00\nTue,09:00,10:00\nTue,13:00,14:30",
+  friend2: "day,start,end\nMon,15:00,16:00\nTue,11:00,12:00\nTue,14:00,15:00"
+};
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let people = [];
+let intro = true;
+
+const toMin = t => { const [h, m] = t.trim().split(":"); return +h * 60 + +m; };
+const toTime = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+const $ = id => document.getElementById(id);
+
+function parseCSV(text) {
+  const rows = [];
+  text.trim().split(/\r?\n/).slice(1).forEach(line => {
+    const [d, s, e] = line.split(",").map(x => x.trim());
+    const ok = /^\d{1,2}:\d{2}$/;
+    if (d && ok.test(s || "") && ok.test(e || "")) {
+      rows.push({ day: d[0].toUpperCase() + d.slice(1, 3).toLowerCase(), start: toMin(s), end: toMin(e) });
+    }
+  });
+  return rows;
+}
+
+// Same idea as the Python version: walk through busy slots with a cursor
+function findFree(busy, dayStart, dayEnd) {
+  const free = [];
+  let cursor = dayStart;
+  for (const [s, e] of busy) {
+    if (s > cursor) free.push([cursor, s]);
+    cursor = Math.max(cursor, e);
+  }
+  if (cursor < dayEnd) free.push([cursor, dayEnd]);
+  return free;
+}
+
+function addPerson(name, text) {
+  people.push({ name, rows: parseCSV(text), color: COLORS[people.length % COLORS.length] });
+}
+
+function countTo(el, to) {
+  const from = parseFloat(el.dataset.v || 0);
+  el.dataset.v = to;
+  if (reduce) { el.textContent = to.toFixed(1); return; }
+  const t0 = performance.now();
+  (function step(now) {
+    const p = Math.min((now - t0) / 800, 1);
+    el.textContent = (from + (to - from) * (1 - Math.pow(1 - p, 3))).toFixed(1);
+    if (p < 1) requestAnimationFrame(step);
+  })(t0);
+}
+
+function render() {
+  save();
+  const startH = +$("start").value, endH = Math.max(+$("end").value, startH + 1);
+  const dayStart = startH * 60, dayEnd = endH * 60, minLen = +$("min").value;
+  $("minv").textContent = minLen ? minLen + " min" : "any length";
+
+  const board = $("board");
+  board.className = "board" + (intro ? "" : " nointro");
+  board.style.setProperty("--h", (endH - startH) * HR + "px");
+  board.style.setProperty("--hr", HR + "px");
+
+  if (!people.length) {
+    board.innerHTML = `<div class="empty">Add timetables to see when everyone is free.</div>`;
+    countTo($("hours"), 0); $("longest").textContent = ""; return;
+  }
+
+  let html = `<div></div>` + DAYS.map(d => `<div class="head">${d}</div>`).join("");
+  html += `<div class="times">` + Array.from({ length: endH - startH + 1 }, (_, i) =>
+    `<span style="top:${i * HR}px">${String(startH + i).padStart(2, "0")}:00</span>`).join("") + `</div>`;
+
+  let total = 0, best = null, freeIdx = 0;
+  DAYS.forEach((day, c) => {
+    let col = "", all = [];
+    people.forEach((p, i) => {
+      p.rows.filter(r => r.day === day).forEach((r, k) => {
+        const s = Math.max(r.start, dayStart), e = Math.min(r.end, dayEnd);
+        if (e <= s) return;
+        all.push([s, e]);
+        const w = 100 / people.length;
+        col += `<div class="busy" title="${p.name}: ${toTime(r.start)}-${toTime(r.end)}" style="left:${i * w}%;width:${w}%;top:${(s - dayStart) / 60 * HR}px;height:${(e - s) / 60 * HR}px;background:${p.color};animation-delay:${c * 0.07 + k * 0.03}s"></div>`;
+      });
+    });
+    all.sort((a, b) => a[0] - b[0]);
+    findFree(all, dayStart, dayEnd).filter(([s, e]) => e - s >= minLen).forEach(([s, e]) => {
+      total += e - s;
+      if (!best || e - s > best.len) best = { day, s, e, len: e - s };
+      const h = (e - s) / 60 * HR;
+      col += `<div class="free" title="${day} ${toTime(s)}-${toTime(e)} (${e - s} min)" style="top:${(s - dayStart) / 60 * HR}px;height:${h}px;animation-delay:${(intro ? 0.8 : 0) + freeIdx++ * 0.09}s">${h >= 34 ? toTime(s) + "-" + toTime(e) : ""}</div>`;
+    });
+    html += `<div class="col">${col}</div>`;
+  });
+  board.innerHTML = html;
+  countTo($("hours"), total / 60);
+  $("longest").textContent = best ? `Longest shared gap: ${best.day} ${toTime(best.s)}-${toTime(best.e)}` : "No shared free time with these settings.";
+  intro = false;
+}
+
+// controls
+for (let h = 6; h <= 23; h++) {
+  const label = String(h).padStart(2, "0") + ":00";
+  $("start").add(new Option(label, h, false, h === 9));
+  $("end").add(new Option(label, h, false, h === 17));
+}
+["start", "end", "min"].forEach(id => $(id).addEventListener("input", render));
+const esc = t => t.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+function refresh() { renderEditor(); render(); }
+
+function renderEditor() {
+  $("editor").innerHTML = people.map((p, i) => `
+    <section class="card" style="--c:${p.color}">
+      <div class="card-head"><i></i>
+        <input class="name" data-i="${i}" value="${esc(p.name)}" aria-label="Person name">
+        <button class="x" data-act="del-person" data-i="${i}" aria-label="Remove ${esc(p.name)}">&times;</button></div>
+      ${p.rows.length ? "" : `<p class="hint">No classes yet. Add one below.</p>`}
+      ${p.rows.map((r, k) => `<div class="slot">
+        <select data-i="${i}" data-k="${k}" data-f="day" aria-label="Day">${DAYS.map(d => `<option${d === r.day ? " selected" : ""}>${d}</option>`).join("")}</select>
+        <input type="time" data-i="${i}" data-k="${k}" data-f="start" value="${toTime(r.start)}" aria-label="Start time">
+        <input type="time" data-i="${i}" data-k="${k}" data-f="end" value="${toTime(r.end)}" aria-label="End time">
+        <button class="x" data-act="del-slot" data-i="${i}" data-k="${k}" aria-label="Remove class">&times;</button></div>`).join("")}
+      <button data-act="add-slot" data-i="${i}">+ Add class</button>
+    </section>`).join("");
+}
+
+$("editor").addEventListener("input", e => {
+  const t = e.target, i = +t.dataset.i;
+  if (isNaN(i)) return;
+  if (t.classList.contains("name")) { people[i].name = t.value; render(); return; }
+  const r = people[i].rows[+t.dataset.k], f = t.dataset.f;
+  if (!r || !f) return;
+  if (f === "day") r.day = t.value; else if (t.value) r[f] = toMin(t.value);
+  render();
+});
+
+$("editor").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const i = +b.dataset.i, act = b.dataset.act;
+  if (act === "del-person") { people.splice(i, 1); people.forEach((p, j) => p.color = COLORS[j % COLORS.length]); }
+  else if (act === "del-slot") people[i].rows.splice(+b.dataset.k, 1);
+  else if (act === "add-slot") people[i].rows.push({ day: "Mon", start: 540, end: 600 });
+  else return;
+  refresh();
+});
+
+$("addperson").onclick = () => {
+  people.push({ name: "Person " + (people.length + 1), rows: [], color: COLORS[people.length % COLORS.length] });
+  refresh();
+  const names = document.querySelectorAll(".name");
+  names[names.length - 1].focus();
+  names[names.length - 1].select();
+};
+$("sample").onclick = () => { people = []; Object.entries(SAMPLE).forEach(([n, t]) => addPerson(n, t)); intro = true; refresh(); };
+$("clear").onclick = () => { people = []; refresh(); };
+$("files").onchange = async e => {
+  for (const f of e.target.files) addPerson(f.name.replace(/\.csv$/i, ""), await f.text());
+  e.target.value = ""; intro = true; refresh();
+};
+
+// remember timetables and settings in this browser
+const KEY = "group-free-time-v1";
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ people, start: $("start").value, end: $("end").value, min: $("min").value }));
+  } catch (e) {}
+}
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY));
+    if (!d || !Array.isArray(d.people)) return false;
+    people = d.people.filter(p => p && Array.isArray(p.rows)).map((p, i) => ({
+      name: String(p.name || "Person " + (i + 1)),
+      color: COLORS[i % COLORS.length],
+      rows: p.rows.filter(r => r && DAYS.includes(r.day) && Number.isFinite(r.start) && Number.isFinite(r.end))
+    }));
+    if (d.start) $("start").value = d.start;
+    if (d.end) $("end").value = d.end;
+    if (d.min) $("min").value = d.min;
+    return true;
+  } catch (e) { return false; }
+}
+
+if (load()) refresh(); else $("sample").click();
+</script>
+</body>
+</html>
