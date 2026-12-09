@@ -23,6 +23,10 @@ def find_free(busy, day_start, day_end):
     cursor = day_start
 
     for start, end in busy:
+        start = max(start, day_start)
+        end = min(end, day_end)
+        if end <= start:
+            continue
         if start > cursor:
             free.append((cursor, start))
         cursor = max(cursor, end)

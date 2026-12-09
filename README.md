@@ -1,14 +1,26 @@
 # Group Free-Time Finder
 
-Live demo: https://freesyncc.netlify.app
+Find the times when a group of friends are all free, using their class timetables.
 
-A small command-line tool that finds common free time slots from several people's class timetables. Useful for planning study sessions or group projects.
+**Live demo:** https://freesyncc.netlify.app
+
+## Web app features
+
+- Add people and their classes by typing times, loading CSV files, or dragging on the weekly grid
+- Solid gold slots are times when everyone is free; striped slots are times when some people would miss part of the meeting
+- "Allow missing" slider: show times when up to N people cannot attend the full meeting
+- Choose the days (Monday to Sunday), the hours of the day, and a minimum slot length
+- Share link: copies a link with the timetables inside it, with no server involved. Anyone with the link can read the names and schedules. Review incoming timetables before adding them to yours or replacing yours
+- Copy the free times as text to paste into a chat
+- Saved in your browser, with light and dark mode
 
 ## How it works
 
-Each person's timetable is a CSV file with the day and the start and end time of each class. The program combines everyone's busy slots, merges the overlapping ones, and prints the gaps when everyone is free.
+Each person's timetable is a list of busy slots (day, start, end). For each day, the app checks who can attend an entire candidate meeting slot. A person counts as absent if any of their busy intervals overlap the slot. The app keeps the longest windows that meet the absence limit and minimum duration.
 
 ## Timetable format
+
+Start with the header below. Each class should have a valid day and an end time after its start time. The web app reports rows to fix before importing the file.
 
 ```
 day,start,end
@@ -17,7 +29,9 @@ Mon,11:00,12:30
 Tue,10:00,11:00
 ```
 
-## Usage
+## Python command-line version
+
+`free_time.py` finds the times when everyone is free, from the terminal:
 
 ```
 python3 free_time.py isha.csv friend1.csv friend2.csv
@@ -45,12 +59,17 @@ Tue
   15:00 - 17:00
 ```
 
+## Run the web app locally
+
+Open `index.html` in a browser. There is nothing to install.
+
 ## What I learned
 
-- Merging overlapping time intervals (a classic DSA problem)
-- Reading CSV files and parsing command-line arguments in Python
-- Using Git and GitHub
+- Merging overlapping time intervals (a classic DSA problem), first in Python and then in JavaScript
+- Reading CSV files, command-line arguments, and saving data in the browser
+- Putting data inside a URL so it can be shared without a server
+- Using Git and GitHub, and deploying a site
 
 ## Built with
 
-Python 3 (standard library only)
+Python 3 (standard library only) for the command-line tool, and plain HTML, CSS and JavaScript for the web app, hosted on Netlify.
