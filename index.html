@@ -242,7 +242,7 @@ const ALL = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const COLORS = ["#4F73A8","#C0683A","#2F8F7A","#7C5BA6","#C9808A","#5E6B7A"];
 const HR = 56, KEY = "group-free-time-v2";
-const SAMPLE = {
+const SAMPLE_CSV = {
   "Friend 1": "day,start,end\nMon,09:00,10:00\nMon,11:00,12:30\nMon,14:00,15:00\nTue,10:00,11:00\nWed,09:00,10:30\nWed,12:00,13:00\nWed,15:00,16:30\nThu,10:00,11:30\nThu,14:00,15:30\nFri,09:00,10:00\nFri,11:00,12:00\nFri,13:30,14:30\nSat,10:00,12:00\nSun,15:00,16:00",
   "Friend 2": "day,start,end\nMon,10:00,11:00\nMon,13:00,14:00\nTue,09:00,10:00\nTue,13:00,14:30\nWed,10:00,11:00\nWed,13:00,14:30\nThu,09:00,10:00\nThu,11:00,12:30\nThu,15:00,16:00\nFri,10:00,11:30\nFri,14:00,15:30\nSat,11:00,13:00\nSun,10:00,11:00",
   "Friend 3": "day,start,end\nMon,15:00,16:00\nTue,11:00,12:00\nTue,14:00,15:00\nWed,09:00,10:00\nWed,11:30,12:30\nWed,14:30,15:30\nThu,12:00,13:00\nThu,14:00,15:00\nFri,09:30,10:30\nFri,12:30,13:30\nSat,13:00,14:00\nSun,12:00,13:00\nSun,16:00,17:00"
@@ -281,6 +281,8 @@ function parseCSV(text) {
   });
   return { rows, errors };
 }
+const SAMPLE = Object.entries(SAMPLE_CSV).map(([name, text]) => ({ name, rows: parseCSV(text).rows }));
+
 const compact = () => people.map(p => [p.name, p.rows.map(r => [r.day, r.start, r.end])]);
 function clean(arr) {
   return (Array.isArray(arr) ? arr : []).filter(a => Array.isArray(a) && Array.isArray(a[1])).map(a => ({
@@ -289,9 +291,18 @@ function clean(arr) {
   }));
 }
 const encode = () => btoa(unescape(encodeURIComponent(JSON.stringify(compact()))));
-function decode(t) { try { return clean(JSON.parse(decodeURIComponent(escape(atob(t))))); } catch (e) { return null; } }
+function readShareLink(url) {
+  const marker = "#d=";
+  const index = url.indexOf(marker);
+  if (index === -1) return null;
+  try {
+    const encoded = url.slice(index + marker.length).trim();
+    return clean(JSON.parse(decodeURIComponent(escape(atob(encoded)))));
+  } catch {
+    return null;
+  }
+}
 
-// Busy blocks, plus every stretch of time where at most `miss` people are busy
 function dayInfo(day, dayStart, dayEnd, miss, minLen) {
   const rows = [];
   people.forEach((p, i) => p.rows.forEach(r => {
@@ -302,6 +313,18 @@ function dayInfo(day, dayStart, dayEnd, miss, minLen) {
   const pts = [...new Set([dayStart, dayEnd, ...rows.flatMap(r => [r.s, r.e])])].sort((a, b) => a - b);
   const busyBySegment = pts.slice(1).map((end, index) =>
     [...new Set(rows.filter(r => r.s < end && r.e > pts[index]).map(r => r.i))]);
+  const slots = findMeetingSlots(pts, busyBySegment, miss, minLen);
+  if (miss === 0) return { rows, slots };
+
+  const fullGroupSlots = findMeetingSlots(pts, busyBySegment, 0, minLen);
+  return {
+    rows,
+    slots: [...slots.filter(slot => slot.m.length), ...fullGroupSlots]
+      .sort((a, b) => a.s - b.s || a.m.length - b.m.length)
+  };
+}
+
+function findMeetingSlots(pts, busyBySegment, miss, minLen) {
   const slots = [];
   const busyCounts = new Map();
   let right = 0;
@@ -332,13 +355,19 @@ function dayInfo(day, dayStart, dayEnd, miss, minLen) {
       else busyCounts.delete(i);
     });
   }
-  return { rows, slots };
+  return slots;
+}
+
+function calendarBounds() {
+  const start = Number($("start").value);
+  const end = Math.max(Number($("end").value), start + 1);
+  return { start, end };
 }
 
 function render() {
   save();
   if (active >= people.length) active = people.length - 1;
-  const startH = +$("start").value, endH = Math.max(+$("end").value, startH + 1);
+  const { start: startH, end: endH } = calendarBounds();
   const dayStart = startH * 60, dayEnd = endH * 60, minLen = +$("min").value;
   $("miss").max = Math.max(0, people.length - 1);
   const miss = Math.min(+$("miss").value, +$("miss").max);
@@ -378,10 +407,7 @@ function render() {
       col += `<div class="busy metal" title="${esc(people[r.i].name)}: ${toTime(r.s)}-${toTime(r.e)}" style="left:${r.i * w}%;width:${w}%;top:${(r.s - dayStart) / 60 * HR}px;height:${(r.e - r.s) / 60 * HR}px;--c:${people[r.i].color}"></div>`;
     });
     const laneEnds = [];
-    const fullGroupSlots = miss ? dayInfo(day, dayStart, dayEnd, 0, minLen).slots : [];
-    const slots = [...info.slots.filter(slot => !miss || slot.m.length), ...fullGroupSlots]
-      .sort((a, b) => a.s - b.s || a.m.length - b.m.length);
-    const suggestions = slots.map(slot => {
+    const suggestions = info.slots.map(slot => {
       let lane = laneEnds.findIndex(end => end <= slot.s);
       if (lane === -1) lane = laneEnds.length;
       laneEnds[lane] = slot.e;
@@ -519,16 +545,15 @@ $("addperson").onclick = () => {
 };
 function updateSampleNames(list) {
   const oldNames = ["isha", "friend1", "friend2"];
-  const entries = Object.entries(SAMPLE);
-  const isSample = list.length === entries.length && list.every((person, index) =>
+  const isSample = list.length === SAMPLE.length && list.every((person, index) =>
     person.name === oldNames[index] &&
-    JSON.stringify(person.rows) === JSON.stringify(parseCSV(entries[index][1]).rows)
+    JSON.stringify(person.rows) === JSON.stringify(SAMPLE[index].rows)
   );
-  return isSample ? list.map((person, index) => ({ ...person, name: entries[index][0] })) : list;
+  return isSample ? list.map((person, index) => ({ ...person, name: SAMPLE[index].name })) : list;
 }
 
 function loadSample() {
-  setPeople(Object.entries(SAMPLE).map(([name, text]) => ({ name, rows: parseCSV(text).rows })));
+  setPeople(structuredClone(SAMPLE));
   active = 0;
   refresh();
 }
@@ -893,7 +918,7 @@ $("sharepreview").addEventListener("cancel", event => {
 $("share").onclick = () => copy(location.href.split("#")[0] + "#d=" + encode(), "Share link copied");
 $("copy").onclick = () => copy(resultText(), "Free times copied");
 $("addlink").onclick = () => {
-  const v = $("linkin").value, at = v.indexOf("#d="), added = at >= 0 ? decode(v.slice(at + 3)) : null;
+  const added = readShareLink($("linkin").value);
   if (!added || !added.length) { toast("That doesn't look like a share link"); return; }
   previewShare(added);
 };
@@ -901,7 +926,11 @@ $("addlink").onclick = () => {
 // drag on the grid to add a class for the active person
 let drag = null;
 const board = $("board");
-const snap = y => { const max = (Math.max(+$("end").value, +$("start").value + 1) - +$("start").value) * 60; return Math.min(Math.max(Math.round(y / HR * 4) * 15, 0), max); };
+function snap(y) {
+  const { start, end } = calendarBounds();
+  const minutes = Math.round(y / HR * 4) * 15;
+  return Math.min(Math.max(minutes, 0), (end - start) * 60);
+}
 function place() {
   const a = Math.min(drag.a, drag.b), b = Math.max(drag.a, drag.b);
   drag.ghost.style.top = a / 60 * HR + "px"; drag.ghost.style.height = (b - a) / 60 * HR + "px";
@@ -951,7 +980,7 @@ function load() {
 
 function reviewAddressLink() {
   if (!location.hash.startsWith("#d=")) return;
-  const shared = decode(location.hash.slice(3));
+  const shared = readShareLink(location.hash);
   if (shared?.length) {
     showImportStatus("");
     previewShare(shared, true);
