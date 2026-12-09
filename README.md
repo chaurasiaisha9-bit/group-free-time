@@ -6,12 +6,12 @@ Find the times when a group of friends are all free, using their class timetable
 
 ## Web app features
 
-- Add people and their classes by typing times, loading CSV files, or dragging on the weekly grid
-- Solid gold slots are times when everyone is free; striped slots are times when some people would miss part of the meeting
-- "Allow missing" slider: show times when up to N people cannot attend the full meeting
+- Add people and classes by typing times, importing CSV files, dragging on the weekly grid, or reviewing classes read from a timetable photo
+- Switch between a weekly calendar and a readable list of meeting times. Mint shows full attendance; amber shows partial attendance.
+- "Allowed absences" slider: show times when up to N people cannot attend the full meeting
 - Choose the days (Monday to Sunday), the hours of the day, and a minimum slot length
 - Share link: copies a link with the timetables inside it, with no server involved. Anyone with the link can read the names and schedules. Review incoming timetables before adding them to yours or replacing yours
-- Copy the free times as text to paste into a chat
+- Copy meeting times as text to paste into a chat
 - Saved in your browser, with light and dark mode
 
 ## How it works
@@ -28,6 +28,12 @@ Mon,09:00,10:00
 Mon,11:00,12:30
 Tue,10:00,11:00
 ```
+
+## Import a timetable photo
+
+Use **Add a picture of your timetable** in **Your group**. Choose a PNG, JPG, or WebP. Photos with written days and time ranges (such as `Mon 09:00–10:30`) work best. For Campus Web screenshots with a dark grid and DO1–DO5 columns, map the detected day orders to actual weekdays. Check the inferred afternoon times and enter any missing classes in the review. Review all the days and times, name the person, and select **Add timetable** to recalculate meeting times.
+
+The photo is read on your device. Internet access is needed to load the text recognition library and model.
 
 ## Python command-line version
 

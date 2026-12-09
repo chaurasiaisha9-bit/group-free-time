@@ -5,140 +5,253 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Group Free-Time Finder</title>
 <style>
-:root{--bg:#E6E9EF;--glow:rgba(255,255,255,.8);--ink:#1D2330;--muted:#667085;--line:#C3CAD6;--grid:rgba(100,112,135,.16);--hl:rgba(255,255,255,.75);--plate:linear-gradient(180deg,#FDFEFF,#E7EBF1);--chrome:linear-gradient(180deg,#F7F9FB,#D5DBE4 55%,#E7EBF1);--gold:linear-gradient(150deg,#FFEAA6 0%,#F5C043 36%,#C48A12 64%,#F9DA7A 100%);--fi:#3B2A00;--accent:#3D5A80;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#12151B;--glow:rgba(255,255,255,.06);--ink:#EEF1F6;--muted:#9AA3B2;--line:#2F3642;--grid:rgba(150,165,190,.14);--hl:rgba(255,255,255,.14);--plate:linear-gradient(180deg,#252B35,#1A1F27);--chrome:linear-gradient(180deg,#3B4350,#262C35 55%,#323A46);--accent:#9DB7DB;color-scheme:dark}}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(900px 420px at 15% -5%,var(--glow),transparent) var(--bg);color:var(--ink);font:16px/1.5 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:1000px;margin:0 auto;padding:36px 20px 56px}
-h1{font-size:clamp(30px,5vw,44px);line-height:1.08;margin:0 0 18px;letter-spacing:-.025em}
-.muted,.tip,footer{color:var(--muted)}
-.top{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:space-between;margin-bottom:20px}
-.hero{display:flex;align-items:center;gap:16px}
-.hero b{font-size:clamp(40px,8vw,60px);line-height:1;font-variant-numeric:tabular-nums;background:var(--gold);color:var(--fi);padding:4px 18px;border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 6px 18px rgba(196,138,18,.25)}
-#what{font-size:18px;font-weight:600}
-.actions,.tools{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
-.tools label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin-left:auto}
-.tip{font-size:14px;margin:8px 0 14px}
-select,input[type=text],input[type=time]{font:inherit;font-size:14px;color:var(--ink);background:var(--plate);border:1px solid var(--line);border-radius:8px;padding:4px 8px;min-width:0}
-input[type=range]{accent-color:var(--accent)}
-button,.filebtn,.pill{font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:var(--chrome);border:1px solid var(--line);border-radius:10px;padding:7px 14px;cursor:pointer;box-shadow:inset 0 1px 0 var(--hl);transition:transform .15s,border-color .15s}
-button:hover,.filebtn:hover{border-color:var(--accent);transform:translateY(-1px)}
-.primary{color:#fff;border-color:#2F4B6E;background:linear-gradient(150deg,#7FA0C6,#34557D 55%,#5A7FA8)}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.filebtn{position:relative}.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
-.pills{display:flex;gap:6px;flex-wrap:wrap}
-.pill{position:relative;padding:4px 12px;border-radius:999px;color:var(--muted)}
-.pill input{position:absolute;opacity:0;inset:0;cursor:pointer}
-.pill:has(input:checked){color:#fff;border-color:#2F4B6E;background:linear-gradient(150deg,#7FA0C6,#34557D 55%,#5A7FA8)}
-.pill:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{display:flex;align-items:center;gap:8px;border-radius:999px;padding:5px 14px 5px 10px}
-.chip.on{border-color:var(--c);box-shadow:inset 0 1px 0 var(--hl),0 0 0 2px var(--c)}
-.metal,.chip i,.card-head i{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 50%,#fff),var(--c) 48%,color-mix(in srgb,var(--c) 62%,#000))}
-.chip i,.card-head i{width:12px;height:12px;border-radius:50%;flex:none}
-.scroll{overflow-x:auto;padding-bottom:6px}
-.board{display:grid;grid-template-columns:40px repeat(var(--nd),minmax(84px,1fr));gap:0 8px;min-width:calc(40px + var(--nd)*92px)}
-.head{font-weight:700;text-align:center;padding:0 0 8px}
-.times{position:relative;height:var(--h)}
-.times span{position:absolute;right:4px;transform:translateY(-50%);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.col{position:relative;height:var(--h);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:crosshair;user-select:none;background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--hr) - 1px),var(--grid) calc(var(--hr) - 1px),var(--grid) var(--hr)),var(--plate)}
-.busy{position:absolute;border-radius:6px;opacity:.92;box-shadow:inset 0 1px 0 rgba(255,255,255,.45);animation:drop .5s both}
-.ghost{position:absolute;left:0;right:0;opacity:.6;border-radius:6px;pointer-events:none}
-.free{position:absolute;left:3px;right:3px;background:var(--gold);color:var(--fi);border:1px solid rgba(160,110,10,.5);border-radius:9px;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 16px rgba(240,180,50,.35);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;padding:2px;animation:sweep .7s cubic-bezier(.2,.8,.2,1) both}
-.free.part{background:repeating-linear-gradient(135deg,rgba(244,190,60,.55) 0 6px,transparent 6px 12px);border:2px dashed #D9A22A;color:var(--ink);box-shadow:none}
-.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 0}
-.nointro .busy{animation:none}
-@keyframes drop{from{opacity:0;transform:translateY(-10px)}to{opacity:.92;transform:none}}
-@keyframes sweep{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
-.panel{background:var(--plate);border:1px solid var(--line);border-radius:14px;margin-top:14px}
-.panel summary{cursor:pointer;font-weight:700;padding:11px 16px;list-style:none}
-.panel summary::-webkit-details-marker{display:none}
-.panel summary::before{content:"+";display:inline-block;width:18px;color:var(--muted)}
-.panel[open] summary::before{content:"\2212"}
-.inner{padding:2px 16px 16px;display:grid;gap:12px}
-.row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
-.row label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
-#linkin{flex:1;min-width:160px}
-.editor{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
-.card{background:var(--plate);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
-.card-head{display:flex;align-items:center;gap:8px}
-.name{flex:1;font:inherit;font-weight:700;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:8px;padding:3px 6px;min-width:0}
-.name:hover,.name:focus{border-color:var(--line)}
-.slot{display:flex;gap:6px;align-items:center}
-.x{border:0;background:none;box-shadow:none;color:var(--muted);font-size:18px;line-height:1;padding:0 6px}
-.x:hover{transform:none;color:var(--ink);border:0}
-footer{margin-top:22px;font-size:14px}
-#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s}
-#toast.show{opacity:1;transform:translate(-50%,0)}
-@media (prefers-reduced-motion:reduce){.busy,.free{animation:none!important}button,#toast{transition:none}}
+:root {
+  color-scheme: light dark;
+  --bg: #f5f7fc; --surface: #fff; --soft: #eef2fc; --ink: #182440;
+  --muted: #52617c; --line: #d8dfed; --accent: #273fa8; --button: #293fb1;
+  --free: #d7f5e7; --free-text: #12563e; --free-border: #80c9a8;
+  --partial: #fff0ce; --partial-text: #674500; --partial-border: #c69b39;
+  --shadow: 0 12px 30px #253a6910;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #11192b; --surface: #1a243a; --soft: #222e48; --ink: #f2f5ff;
+    --muted: #adb9d5; --line: #354362; --accent: #bac6ff; --button: #354dc2;
+    --free: #194938; --free-text: #cefae5; --free-border: #4d9b7c;
+    --partial: #49391e; --partial-text: #ffe6a6; --partial-border: #aa843b;
+    --shadow: 0 12px 30px #070b1940;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 1240px; margin: auto; padding: 28px clamp(16px, 4vw, 48px) 40px; }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(32px, 5.5vw, 58px); letter-spacing: -.055em; line-height: 1.04; }
+h2 { font-size: 19px; letter-spacing: -.025em; }
+.brand { display: flex; align-items: center; gap: 10px; margin-bottom: 26px; font-size: 15px; font-weight: 750; }
+.brand-mark { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: var(--button); color: white; }
+.intro { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 24px; }
+.intro p { margin-top: 9px; color: var(--muted); }
+.workspace { display: grid; grid-template-columns: minmax(245px, 285px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.sidebar { display: grid; gap: 14px; }
+.panel, .results { border: 1px solid var(--line); border-radius: 17px; background: var(--surface); box-shadow: var(--shadow); }
+.inner, .results { padding: 18px; }
+.inner { display: grid; gap: 12px; }
+.panel summary { cursor: pointer; font-weight: 720; padding: 14px 18px; min-height: 44px; }
+.panel summary + .inner { padding-top: 0; }
+.row, .actions, .chips, .pills, .legend { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.actions { gap: 9px; }
+button, .filebtn, .pill, select, input[type=text], input[type=time] {
+  min-height: 42px; min-width: 0; font: inherit; font-size: 14px; color: var(--ink);
+  border: 1px solid var(--line); border-radius: 9px; padding: 8px 11px; background: var(--surface);
+}
+button, .filebtn, .pill { cursor: pointer; font-weight: 650; }
+button:hover:not(:disabled), .filebtn:hover, .pill:hover { background: var(--soft); border-color: var(--accent); }
+button:disabled { opacity: .5; cursor: default; }
+button.primary { background: var(--button); color: #fff; border-color: var(--button); }
+button.primary:hover:not(:disabled) { background: #20318e; color: #fff; }
+:focus-visible, .filebtn:focus-within, .pill:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.filebtn, .pill { position: relative; display: inline-flex; align-items: center; }
+.filebtn input, .pill input { position: absolute; opacity: 0; inset: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
+.pill { padding-inline: 8px; }
+.pill:has(input:checked), .chip.on, [aria-pressed=true].view { background: var(--soft); color: var(--accent); border-color: var(--accent); }
+.chip { display: inline-flex; align-items: center; gap: 7px; overflow-wrap: anywhere; text-align: left; }
+.chip i, .card-head i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; }
+.field { display: grid; gap: 5px; color: var(--muted); font-size: 14px; }
+#linkin, input[type=range] { width: 100%; }
+input[type=range] { accent-color: var(--accent); }
+.hours-filter { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.muted, .tip, .legend, footer { color: var(--muted); font-size: 14px; }
+.result-head { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: start; }
+.hero { margin: 15px 0; padding: 14px; border-radius: 12px; background: var(--soft); display: flex; align-items: center; gap: 14px; }
+.hero b { color: var(--accent); font-size: 32px; letter-spacing: -.045em; line-height: 1; font-variant-numeric: tabular-nums; }
+#what { font-weight: 700; }
+.legend { gap: 8px 16px; margin-bottom: 12px; }
+.legend span { display: flex; align-items: center; gap: 6px; }
+.legend i { width: 13px; height: 13px; border: 1px solid var(--free-border); background: var(--free); border-radius: 3px; }
+.legend .partial-key { border: 1px dashed var(--partial-border); background: var(--partial); }
+.legend .busy-key { border-color: var(--line); background: var(--soft); }
+.tip { margin-block: 10px; }
+.scroll { overflow-x: auto; padding: 3px 2px 10px; }
+.board { display: grid; grid-template-columns: 42px repeat(var(--nd), minmax(82px, 1fr)); gap: 0 5px; min-width: calc(42px + var(--nd) * 87px); }
+.head { text-align: center; font-size: 13px; font-weight: 750; padding-bottom: 9px; }
+.times { position: relative; height: var(--h); }
+.times span { position: absolute; right: 3px; transform: translateY(-50%); font-size: 11px; color: var(--muted); }
+.col { position: relative; height: var(--h); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; cursor: crosshair; user-select: none; background: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--hr) - 1px), var(--line) calc(var(--hr) - 1px), var(--line) var(--hr)), var(--bg); }
+.metal { background: color-mix(in srgb, var(--c) 48%, var(--surface)); border-left: 2px solid var(--c); }
+.busy { position: absolute; border-radius: 4px; }
+.ghost { position: absolute; inset-inline: 0; opacity: .8; pointer-events: none; }
+.free { position: absolute; overflow: hidden; overflow-wrap: anywhere; display: grid; place-items: center; text-align: center; background: var(--free); color: var(--free-text); border: 1px solid var(--free-border); border-radius: 5px; font-size: 11px; font-weight: 750; line-height: 1.2; }
+.free.part { background: var(--partial); color: var(--partial-text); border: 1px dashed var(--partial-border); }
+.empty { grid-column: 1/-1; color: var(--muted); padding: 20px 0; }
+#slotlist { display: grid; gap: 12px; }
+.slot-day { border: 1px solid var(--line); border-radius: 10px; padding: 10px 13px; }
+.slot-day h3 { font-size: 15px; margin: 0 0 4px; }
+.slot-day ul { list-style: none; padding: 0; margin: 0; }
+.slot-day li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; padding: 7px 0; font-size: 14px; }
+.slot-day li + li { border-top: 1px solid var(--line); }
+.slot-day li span { color: var(--free-text); overflow-wrap: anywhere; }
+.slot-day li .partial-text { color: var(--partial-text); }
+#tt { margin-top: 16px; }
+.editor { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 12px; }
+.card { border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: 12px; padding: 12px; display: grid; align-content: start; gap: 8px; }
+.card-head, .slot { display: flex; align-items: center; gap: 5px; }
+.name { width: 100%; font-weight: 720 !important; }
+.slot input { flex: 1; width: 0; padding-inline: 4px; }
+.slot select { padding-inline: 4px; }
+.x { padding-inline: 7px; flex: none; }
+footer { margin-top: 18px; }
+#sharepreview:not([open]) { display: none; }
+#sharepreview { width: min(500px, calc(100% - 30px)); color: var(--ink); }
+#sharepreview::backdrop { background: #111a36aa; }
+#sharednames { overflow-wrap: anywhere; }
+#importstatus { color: var(--partial-text); background: var(--partial); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; }
+#toast { position: fixed; z-index: 2; inset: auto auto 20px 50%; transform: translateX(-50%); background: var(--ink); color: var(--surface); padding: 9px 15px; border-radius: 9px; opacity: 0; pointer-events: none; max-width: 90vw; }
+#toast.show { opacity: 1; }
+@media (max-width: 740px) {
+  .workspace { grid-template-columns: 1fr; }
+  .intro { margin-bottom: 16px; }
+  .results { padding: 14px; }
+}
+#photodialog:not([open]) { display: none; }
+#photodialog { width: min(660px, calc(100% - 24px)); max-height: calc(100% - 24px); color: var(--ink); }
+#photodialog::backdrop { background: #111a36aa; }
+#photopreview { max-width: 100%; max-height: 220px; object-fit: contain; border-radius: 8px; }
+#photomapping { display: flex; flex-wrap: wrap; gap: 8px; }
+#photorows { display: grid; gap: 8px; }
+#photostatus { color: var(--muted); }
 </style>
 </head>
 <body>
 <main>
-  <h1>When is everyone free?</h1>
+  <div class="brand"><span class="brand-mark" aria-hidden="true">✓</span> FreeSync</div>
+  <header class="intro">
+    <div>
+      <h1>Find time together</h1>
+      <p>Compare weekly timetables and find a time your group can meet.</p>
+    </div>
+    <div class="actions">
+      <button id="share">Share timetable link</button>
+      <button class="primary" id="copy">Copy meeting times</button>
+    </div>
+  </header>
 
-  <div class="top">
-    <div class="hero" aria-live="polite"><b id="hours">0</b><div><div id="what"></div><div class="muted" id="longest"></div></div></div>
-    <div class="actions"><button class="primary" id="share">Share link</button><button id="copy">Copy times</button></div>
-  </div>
-
-  <section class="panel inner" id="sharepreview" hidden aria-labelledby="sharedtitle">
+  <dialog class="panel inner" id="sharepreview" aria-labelledby="sharedtitle" aria-describedby="sharednames">
     <h2 id="sharedtitle">Import shared timetables?</h2>
     <p id="sharednames"></p>
     <div class="row">
-      <button id="shareadd">Add to my timetables</button>
-      <button id="sharereplace">Replace current timetables</button>
+      <button class="primary" id="shareadd">Add to my timetables</button>
+      <button id="sharereplace">Replace my timetables</button>
       <button id="sharecancel">Cancel</button>
     </div>
-  </section>
+  </dialog>
+  <dialog class="panel inner" id="photodialog" aria-labelledby="phototitle">
+    <h2 id="phototitle">Review timetable from photo</h2>
+    <p class="muted">Compare every class with the photo. Add any missing classes before importing.</p>
+    <details><summary>View original photo</summary><img id="photopreview" alt="Uploaded timetable"></details>
+    <label class="field">Person’s name<input type="text" id="photoname" maxlength="80"></label>
+    <p id="photostatus" role="status"></p>
+    <div id="photomapping" aria-label="Match day orders to weekdays" role="group" hidden></div>
+    <div id="photorows"></div>
+    <div class="row">
+      <button id="photoaddrow" type="button">Add class</button>
+      <button class="primary" id="photosave" type="button">Add timetable</button>
+      <button id="photocancel" type="button">Cancel</button>
+    </div>
+  </dialog>
   <p id="importstatus" role="status" hidden></p>
 
-  <div class="tools">
-    <div class="chips" id="chips"></div>
-    <button id="addperson">+ Person</button>
-    <label>Allow missing <input type="range" id="miss" min="0" max="0" value="0"><span id="missv"></span></label>
-  </div>
-  <p class="tip" id="tip"></p>
-  <div class="scroll"><div class="board" id="board"></div></div>
+  <div class="workspace">
+    <aside class="sidebar" aria-label="Group and meeting settings">
+      <section class="panel inner">
+        <h2>Your group</h2>
+        <div class="chips" id="chips"></div>
+        <div class="row">
+          <button class="primary" id="addperson">Add person</button>
+          <button id="editgroup">Edit timetables</button>
+        </div>
+        <button id="photopick" type="button">Add a picture of your timetable</button>
+        <input type="file" id="photofile" accept="image/png,image/jpeg,image/webp" hidden aria-label="Timetable picture">
+      </section>
 
-  <details class="panel"><summary>Filters</summary><div class="inner">
-    <div class="row"><div class="pills" id="pills"></div></div>
-    <div class="row">
-      <label>Day runs <select id="start"></select> to <select id="end"></select></label>
-      <label>Min slot <input type="range" id="min" min="0" max="180" step="15" value="0"><span id="minv"></span></label>
-    </div>
-  </div></details>
+      <section class="panel inner">
+        <h2>Meeting settings</h2>
+        <label class="field" for="min">Minimum duration
+          <select id="min">
+            <option value="0">Any duration</option>
+            <option value="15">15 minutes</option>
+            <option value="30">30 minutes</option>
+            <option value="45">45 minutes</option>
+            <option value="60">1 hour</option>
+            <option value="75">1 hour 15 minutes</option>
+            <option value="90">1 hour 30 minutes</option>
+            <option value="105">1 hour 45 minutes</option>
+            <option value="120">2 hours</option>
+            <option value="135">2 hours 15 minutes</option>
+            <option value="150">2 hours 30 minutes</option>
+            <option value="165">2 hours 45 minutes</option>
+            <option value="180">3 hours</option>
+          </select>
+        </label>
+        <label class="field" for="miss"><span>Allowed absences · <output id="missv" for="miss"></output></span>
+          <input type="range" id="miss" min="0" max="0" value="0">
+        </label>
+        <div class="field"><span id="days-label">Days to check</span><div class="pills" id="pills" role="group" aria-labelledby="days-label"></div></div>
+        <div class="hours-filter">
+          <label class="field">From <select id="start"></select></label>
+          <label class="field">Until <select id="end"></select></label>
+        </div>
+      </section>
+
+      <details class="panel"><summary>Import and reset</summary><div class="inner">
+        <label class="filebtn">Import CSV files<input type="file" id="files" accept=".csv" multiple></label>
+        <label class="field" for="linkin">Import a shared link<input type="text" id="linkin" placeholder="Paste a timetable link"></label>
+        <button id="addlink">Review link</button>
+        <div class="row"><button id="sample">Try sample</button><button id="clear">Clear group</button></div>
+      </div></details>
+    </aside>
+
+    <section class="results" aria-labelledby="resultstitle">
+      <div class="result-head">
+        <h2 id="resultstitle">Meeting times</h2>
+        <div class="row" role="group" aria-label="Results view">
+          <button class="view" id="listview" aria-controls="slotlist" aria-pressed="false">List</button>
+          <button class="view" id="calendarview" aria-controls="calendar" aria-pressed="true">Calendar</button>
+        </div>
+      </div>
+      <div class="hero" aria-live="polite"><b id="hours">0</b><div><div id="what"></div><div class="muted" id="longest"></div></div></div>
+      <div id="slotlist" hidden></div>
+      <div id="calendar">
+        <div class="legend" aria-label="Calendar key">
+          <span><i></i>Everyone free</span><span><i class="partial-key"></i>Some absent</span><span><i class="busy-key"></i>Busy blocks</span>
+        </div>
+        <p class="tip" id="tip"></p>
+        <div class="scroll" tabindex="0" role="region" aria-label="Weekly calendar"><div class="board" id="board"></div></div>
+      </div>
+    </section>
+  </div>
 
   <details class="panel" id="tt"><summary>Timetables</summary><div class="inner"><div class="editor" id="editor"></div></div></details>
-
-  <details class="panel"><summary>Import and reset</summary><div class="inner">
-    <div class="row">
-      <label class="filebtn">Add CSV files<input type="file" id="files" accept=".csv" multiple></label>
-      <input type="text" id="linkin" placeholder="Paste a friend's link" aria-label="Friend's link">
-      <button id="addlink">Add from link</button>
-    </div>
-    <div class="row"><button id="sample">Load sample</button><button id="clear">Clear all</button></div>
-  </div></details>
-
-  <footer>Solid gold means everyone can attend. Stripes mean some people would miss part of the slot. Timetables are saved on this device. Anyone with a share link can read the names and schedules it contains.</footer>
+  <footer>Timetables are saved on this device. Anyone with a share link can see the names and schedules it contains.</footer>
 </main>
 <div id="toast" role="status"></div>
 
 <script>
 const ALL = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const COLORS = ["#4F73A8","#C0683A","#2F8F7A","#7C5BA6","#C9808A","#5E6B7A"];
 const HR = 56, KEY = "group-free-time-v2";
 const SAMPLE = {
-  isha: "day,start,end\nMon,09:00,10:00\nMon,11:00,12:30\nMon,14:00,15:00\nTue,10:00,11:00\nWed,09:00,10:30\nWed,12:00,13:00\nWed,15:00,16:30\nThu,10:00,11:30\nThu,14:00,15:30\nFri,09:00,10:00\nFri,11:00,12:00\nFri,13:30,14:30\nSat,10:00,12:00\nSun,15:00,16:00",
-  friend1: "day,start,end\nMon,10:00,11:00\nMon,13:00,14:00\nTue,09:00,10:00\nTue,13:00,14:30\nWed,10:00,11:00\nWed,13:00,14:30\nThu,09:00,10:00\nThu,11:00,12:30\nThu,15:00,16:00\nFri,10:00,11:30\nFri,14:00,15:30\nSat,11:00,13:00\nSun,10:00,11:00",
-  friend2: "day,start,end\nMon,15:00,16:00\nTue,11:00,12:00\nTue,14:00,15:00\nWed,09:00,10:00\nWed,11:30,12:30\nWed,14:30,15:30\nThu,12:00,13:00\nThu,14:00,15:00\nFri,09:30,10:30\nFri,12:30,13:30\nSat,13:00,14:00\nSun,12:00,13:00\nSun,16:00,17:00"
+  "Friend 1": "day,start,end\nMon,09:00,10:00\nMon,11:00,12:30\nMon,14:00,15:00\nTue,10:00,11:00\nWed,09:00,10:30\nWed,12:00,13:00\nWed,15:00,16:30\nThu,10:00,11:30\nThu,14:00,15:30\nFri,09:00,10:00\nFri,11:00,12:00\nFri,13:30,14:30\nSat,10:00,12:00\nSun,15:00,16:00",
+  "Friend 2": "day,start,end\nMon,10:00,11:00\nMon,13:00,14:00\nTue,09:00,10:00\nTue,13:00,14:30\nWed,10:00,11:00\nWed,13:00,14:30\nThu,09:00,10:00\nThu,11:00,12:30\nThu,15:00,16:00\nFri,10:00,11:30\nFri,14:00,15:30\nSat,11:00,13:00\nSun,10:00,11:00",
+  "Friend 3": "day,start,end\nMon,15:00,16:00\nTue,11:00,12:00\nTue,14:00,15:00\nWed,09:00,10:00\nWed,11:30,12:30\nWed,14:30,15:30\nThu,12:00,13:00\nThu,14:00,15:00\nFri,09:30,10:30\nFri,12:30,13:30\nSat,13:00,14:00\nSun,12:00,13:00\nSun,16:00,17:00"
 };
-const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = id => document.getElementById(id);
 const toMin = t => { const [h, m] = t.trim().split(":"); return +h * 60 + +m; };
 const toTime = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
 const esc = t => String(t).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-let people = [], days = ALL.slice(0, 5), active = 0, intro = true, result = [];
+let people = [], days = ALL.slice(0, 5), active = 0, result = [];
 
 function setPeople(list) { people = list.map((p, i) => ({ ...p, color: COLORS[i % COLORS.length] })); }
 function validInterval(start, end) {
@@ -222,18 +335,6 @@ function dayInfo(day, dayStart, dayEnd, miss, minLen) {
   return { rows, slots };
 }
 
-function countTo(el, to) {
-  const from = parseFloat(el.dataset.v || 0);
-  el.dataset.v = to;
-  if (reduce) { el.textContent = to.toFixed(1); return; }
-  const t0 = performance.now();
-  (function step(now) {
-    const p = Math.min((now - t0) / 800, 1);
-    el.textContent = (from + (to - from) * (1 - Math.pow(1 - p, 3))).toFixed(1);
-    if (p < 1) requestAnimationFrame(step);
-  })(t0);
-}
-
 function render() {
   save();
   if (active >= people.length) active = people.length - 1;
@@ -242,34 +343,39 @@ function render() {
   $("miss").max = Math.max(0, people.length - 1);
   const miss = Math.min(+$("miss").value, +$("miss").max);
   $("miss").value = miss;
-  $("minv").textContent = minLen ? minLen + " min" : "any";
-  $("missv").textContent = miss ? "up to " + miss : "nobody";
+  $("miss").disabled = people.length < 2;
+  $("missv").textContent = miss;
+  $("share").disabled = !people.length;
+  $("editgroup").disabled = !people.length;
 
   $("chips").innerHTML = people.map((p, i) =>
-    `<button class="chip${i === active ? " on" : ""}" data-a="${i}" style="--c:${p.color}"><i></i>${esc(p.name)}</button>`).join("");
+    `<button class="chip${i === active ? " on" : ""}" data-a="${i}" aria-pressed="${i === active}" style="--c:${p.color}"><i></i>${esc(p.name)}</button>`).join("");
   $("tip").textContent = people[active] ? `Drag on the grid to add a class for ${people[active].name}. Pick someone else above to draw for them.` : "Add a person, then drag on the grid to add their classes.";
 
   const board = $("board");
-  board.className = "board" + (intro ? "" : " nointro");
   board.style.cssText = `--h:${(endH - startH) * HR}px;--hr:${HR}px;--nd:${days.length}`;
   result = [];
   if (!people.length || !days.length) {
     board.innerHTML = `<div class="empty">${people.length ? "Pick at least one day." : "Add timetables to see when everyone is free."}</div>`;
-    countTo($("hours"), 0); $("longest").textContent = ""; $("what").textContent = ""; return;
+    $("slotlist").innerHTML = board.innerHTML;
+    $("copy").disabled = true;
+    $("hours").textContent = "0";
+    $("longest").textContent = "";
+    $("what").textContent = "matching hours";
+    return;
   }
 
   let html = `<div></div>` + days.map(d => `<div class="head">${d}</div>`).join("");
   html += `<div class="times">` + Array.from({ length: endH - startH + 1 }, (_, i) => i % 2 ? "" :
     `<span style="top:${i * HR}px">${String(startH + i).padStart(2, "0")}:00</span>`).join("") + `</div>`;
 
-  let total = 0, best = null, n = 0;
-  days.forEach((day, c) => {
+  let total = 0, best = null;
+  days.forEach(day => {
     const info = dayInfo(day, dayStart, dayEnd, miss, minLen);
     let col = "";
-    const per = {};
     info.rows.forEach(r => {
-      const k = (per[r.i] = (per[r.i] || 0) + 1), w = 100 / people.length;
-      col += `<div class="busy metal" title="${esc(people[r.i].name)}: ${toTime(r.s)}-${toTime(r.e)}" style="left:${r.i * w}%;width:${w}%;top:${(r.s - dayStart) / 60 * HR}px;height:${(r.e - r.s) / 60 * HR}px;--c:${people[r.i].color};animation-delay:${c * 0.07 + k * 0.03}s"></div>`;
+      const w = 100 / people.length;
+      col += `<div class="busy metal" title="${esc(people[r.i].name)}: ${toTime(r.s)}-${toTime(r.e)}" style="left:${r.i * w}%;width:${w}%;top:${(r.s - dayStart) / 60 * HR}px;height:${(r.e - r.s) / 60 * HR}px;--c:${people[r.i].color}"></div>`;
     });
     const laneEnds = [];
     const fullGroupSlots = miss ? dayInfo(day, dayStart, dayEnd, 0, minLen).slots : [];
@@ -289,22 +395,32 @@ function render() {
       if (!best || x.e - x.s > best.len) best = { day, ...x, len: x.e - x.s };
       const h = (x.e - x.s) / 60 * HR, names = x.m.map(i => people[i].name).join(", ");
       const label = h >= 34 ? toTime(x.s) + "-" + toTime(x.e) + (x.m.length && h >= 54 ? "<br>" + esc(names) + " unable to attend the full slot" : "") : "";
-      col += `<div class="free${x.m.length ? " part" : ""}" title="${day} ${toTime(x.s)}-${toTime(x.e)}${names ? " (" + esc(names) + " unable to attend the full slot)" : ""}" style="left:${x.lane * 100 / laneEnds.length}%;width:calc(${100 / laneEnds.length}% - 4px);margin-left:2px;right:auto;top:${(x.s - dayStart) / 60 * HR}px;height:${h}px;animation-delay:${(intro ? 0.8 : 0) + n++ * 0.08}s">${label}</div>`;
+      col += `<div class="free${x.m.length ? " part" : ""}" title="${day} ${toTime(x.s)}-${toTime(x.e)}${names ? " (" + esc(names) + " unable to attend the full slot)" : ""}" style="left:${x.lane * 100 / laneEnds.length}%;width:calc(${100 / laneEnds.length}% - 4px);margin-left:2px;right:auto;top:${(x.s - dayStart) / 60 * HR}px;height:${h}px">${label}</div>`;
     });
     html += `<div class="col" data-day="${day}">${col}</div>`;
   });
   board.innerHTML = html;
-  countTo($("hours"), total / 60);
+  $("copy").disabled = !result.length;
+  $("slotlist").innerHTML = days.map(day => {
+    const matches = result.filter(slot => slot.day === day);
+    if (!matches.length) return "";
+    const items = matches.map(slot => {
+      const names = esc(slot.m.map(i => people[i].name).join(", "));
+      const attendance = names ? `<span class="partial-text">Absent for part or all: ${names}</span>` : "<span>Everyone free</span>";
+      return `<li><strong>${toTime(slot.s)}–${toTime(slot.e)}</strong>${attendance}</li>`;
+    }).join("");
+    return `<section class="slot-day"><h3>${DAY_NAMES[ALL.indexOf(day)]}</h3><ul>${items}</ul></section>`;
+  }).join("") || '<p class="empty">No times match. Try a shorter duration, more days, or allowing an absence.</p>';
+  $("hours").textContent = (total / 60).toFixed(1);
   $("what").textContent = miss ? `hours covered by slots allowing ${miss} ${miss === 1 ? "absence" : "absences"}` : "hours free for everyone";
-  $("longest").textContent = best ? `Longest gap: ${best.day} ${toTime(best.s)}-${toTime(best.e)}` : "Nothing matches these settings. Try allowing someone to be missing.";
-  intro = false;
+  $("longest").textContent = best ? `Longest gap: ${best.day} ${toTime(best.s)}-${toTime(best.e)}` : "No slots match these settings.";
 }
 
 function renderEditor() {
   $("editor").innerHTML = people.map((p, i) => `
     <section class="card" style="--c:${p.color}">
       <div class="card-head"><i></i>
-        <input class="name" data-i="${i}" value="${esc(p.name)}" aria-label="Person name">
+        <input class="name" type="text" data-i="${i}" value="${esc(p.name)}" aria-label="Person name">
         <button class="x" data-act="del-person" data-i="${i}" aria-label="Remove ${esc(p.name)}">&times;</button></div>
       ${p.rows.length ? "" : `<p class="muted">No classes yet. Drag on the grid or add one below.</p>`}
       ${p.rows.map((r, k) => `<div class="slot">
@@ -353,7 +469,28 @@ $("pills").onchange = e => {
   render();
 };
 ["start", "end", "min", "miss"].forEach(id => $(id).addEventListener("input", render));
-$("chips").onclick = e => { const b = e.target.closest("button"); if (b) { active = +b.dataset.a; render(); } };
+$("chips").onclick = e => {
+  const button = e.target.closest("button");
+  if (!button) return;
+  active = +button.dataset.a;
+  render();
+  $("chips").querySelector(`[data-a="${active}"]`).focus();
+};
+
+function setView(showList) {
+  $("calendar").hidden = showList;
+  $("slotlist").hidden = !showList;
+  $("listview").setAttribute("aria-pressed", showList);
+  $("calendarview").setAttribute("aria-pressed", !showList);
+}
+$("listview").onclick = () => setView(true);
+$("calendarview").onclick = () => setView(false);
+setView(matchMedia("(max-width: 740px)").matches);
+
+$("editgroup").onclick = () => {
+  $("tt").open = true;
+  $("editor").querySelector(".name")?.focus();
+};
 
 $("editor").addEventListener("input", e => {
   const t = e.target, i = +t.dataset.i;
@@ -380,8 +517,29 @@ $("addperson").onclick = () => {
   active = people.length - 1; refresh(); $("tt").open = true;
   const names = document.querySelectorAll(".name"); names[names.length - 1].focus(); names[names.length - 1].select();
 };
-$("sample").onclick = () => { setPeople(Object.entries(SAMPLE).map(([name, t]) => ({ name, rows: parseCSV(t).rows }))); active = 0; intro = true; refresh(); };
-$("clear").onclick = () => { people = []; refresh(); };
+function updateSampleNames(list) {
+  const oldNames = ["isha", "friend1", "friend2"];
+  const entries = Object.entries(SAMPLE);
+  const isSample = list.length === entries.length && list.every((person, index) =>
+    person.name === oldNames[index] &&
+    JSON.stringify(person.rows) === JSON.stringify(parseCSV(entries[index][1]).rows)
+  );
+  return isSample ? list.map((person, index) => ({ ...person, name: entries[index][0] })) : list;
+}
+
+function loadSample() {
+  setPeople(Object.entries(SAMPLE).map(([name, text]) => ({ name, rows: parseCSV(text).rows })));
+  active = 0;
+  refresh();
+}
+$("sample").onclick = () => {
+  if (!people.length || confirm("Replace your current group with the sample timetables?")) loadSample();
+};
+$("clear").onclick = () => {
+  if (!people.length || !confirm("Clear all timetables saved for this group?")) return;
+  people = [];
+  refresh();
+};
 function showImportStatus(message) {
   const status = $("importstatus");
   status.textContent = message;
@@ -403,44 +561,341 @@ $("files").onchange = async e => {
   }
   if (added.length) {
     setPeople([...people, ...added]);
-    intro = true;
     refresh();
   }
   showImportStatus(errors.length ? "Fix and reimport these files. " + errors.join(" ") : "");
 };
 
+function readTimetableText(text) {
+  const dayPattern = /\b(mon(?:day)?|tue(?:s(?:day)?)?|wed(?:nesday)?|thu(?:rs?(?:day)?)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)\b/gi;
+  const rangePattern = /\b(\d{1,2})\s*[:.]\s*([0-5]\d)(?:\s*(am|pm))?\s*(?:[-–—−]|\bto\b)\s*(\d{1,2})\s*[:.]\s*([0-5]\d)(?:\s*(am|pm))?\b/gi;
+  const rows = [];
+  let heading = "";
+  const toClock = (hour, minute, period) => {
+    if (!period) return Number(hour) * 60 + Number(minute);
+    if (hour < 1 || hour > 12) return NaN;
+    return (hour % 12 + (period.toLowerCase() === "pm" ? 12 : 0)) * 60 + Number(minute);
+  };
+
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    const dayMatches = [...line.matchAll(dayPattern)];
+    if (dayMatches.length > 1) {
+      heading = "";
+      continue;
+    }
+    const label = dayMatches[0]?.[0].slice(0, 3).toLowerCase();
+    const day = label ? label[0].toUpperCase() + label.slice(1) : heading;
+    if (label) {
+      const isHeading = line.replace(dayPattern, "").replace(/[:|\s]/g, "") === "";
+      heading = isHeading ? day : "";
+    }
+    if (!day) continue;
+    for (const [, h1, m1, p1, h2, m2, p2] of line.matchAll(rangePattern)) {
+      if (Boolean(p1) !== Boolean(p2)) continue;
+      const start = toClock(h1, m1, p1), end = toClock(h2, m2, p2);
+      if (validInterval(start, end)) rows.push({ day, start, end });
+    }
+  }
+  return rows;
+}
+
+async function readDayOrderGrid(worker, file) {
+  const image = await createImageBitmap(file);
+  try {
+    const width = image.width, height = image.height;
+    const timeWidth = Math.round(width * .134), headerHeight = Math.round(height * .064);
+    const gridBottom = Math.round(height * .956);
+    const crop = (left, top, w, h) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = w * 2;
+      canvas.height = h * 2;
+      const context = canvas.getContext("2d");
+      context.filter = "invert(1) grayscale(1)";
+      context.drawImage(image, left, top, w, h, 0, 0, canvas.width, canvas.height);
+      return canvas;
+    };
+
+    await worker.setParameters({ tessedit_pageseg_mode: "7" });
+    const header = await worker.recognize(crop(timeWidth, 0, width - timeWidth, headerHeight));
+    const labels = [...header.data.text.matchAll(/\b[db][o0]+\s*([1-5s])\b/gi)]
+      .map(match => match[1].toLowerCase() === "s" ? 5 : Number(match[1]));
+    if (labels.join() !== "1,2,3,4,5") return [];
+
+    await worker.setParameters({ tessedit_pageseg_mode: "6", tessedit_char_whitelist: "0123456789:" });
+    const times = await worker.recognize(crop(0, headerHeight, timeWidth, gridBottom - headerHeight), {}, { tsv: true });
+    const readings = times.data.tsv.trim().split("\n").flatMap(line => {
+      const cells = line.split("\t");
+      const time = cells[11]?.trim();
+      if (cells[0] !== "5" || !/^\d{1,2}:[0-5]\d$/.test(time)) return [];
+      return [{ y: headerHeight + (+cells[7] + +cells[9] / 2) / 2, time: toMin(time) }];
+    }).sort((a, b) => a.y - b.y);
+    if (readings.length < 4 || readings.length % 2) return [];
+
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d");
+    context.drawImage(image, 0, 0);
+    const pixels = context.getImageData(0, 0, width, height).data;
+    const columnWidth = (width - timeWidth) / 5;
+    const rows = [];
+    let previous = 0, pm = false;
+    for (let i = 0; i < readings.length; i += 2) {
+      const from = readings[i], to = readings[i + 1];
+      if (to.y - from.y > height * .058 || to.y - from.y < height * .014) return [];
+      const clock = reading => {
+        const minute = reading.time;
+        if (!pm && previous >= 720 && minute < 360) pm = true;
+        const current = pm && minute < 720 ? minute + 720 : minute;
+        if (current < previous || current > 1440) return NaN;
+        previous = current;
+        return current;
+      };
+      const start = clock(from), end = clock(to);
+      if (!validInterval(start, end)) return [];
+      for (let column = 1; column <= 5; column++) {
+        const center = timeWidth + (column - .5) * columnWidth;
+        let colored = 0, count = 0;
+        for (let y = Math.round(from.y); y <= to.y; y += 3) {
+          for (let x = Math.round(center - columnWidth * .29); x <= center + columnWidth * .29; x += 3) {
+            const offset = (y * width + x) * 4;
+            const red = pixels[offset], green = pixels[offset + 1], blue = pixels[offset + 2];
+            if (blue > 48 && blue - Math.min(red, green) > 24) colored++;
+            count++;
+          }
+        }
+        if (colored > count * .42) rows.push({ column, start, end });
+      }
+    }
+    return rows;
+  } finally {
+    image.close();
+  }
+}
+
+function showDayOrderMapping(rows) {
+  const mapping = $("photomapping");
+  mapping.replaceChildren();
+  const columns = [...new Set(rows.map(row => row.column))].sort((a, b) => a - b);
+  for (const column of columns) {
+    const label = document.createElement("label");
+    label.className = "field";
+    label.innerHTML = `DO${column}<select><option value="">Choose weekday</option>
+      ${ALL.map((day, index) => `<option value="${day}">${DAY_NAMES[index]}</option>`).join("")}</select>`;
+    label.querySelector("select").addEventListener("change", event => {
+      for (const row of $("photorows").querySelectorAll(`[data-column="${column}"]`)) {
+        row.querySelector("select").value = event.target.value;
+      }
+    });
+    mapping.append(label);
+  }
+  mapping.hidden = false;
+}
+
+function addPhotoRow(row) {
+  const entry = document.createElement("div");
+  entry.className = "slot";
+  entry.innerHTML = `
+    <select aria-label="Class day">
+      <option value="">Day</option>
+      ${ALL.map((day, index) => `<option value="${day}">${DAY_NAMES[index]}</option>`).join("")}
+    </select>
+    <input type="time" aria-label="Class start">
+    <input type="time" aria-label="Class end">
+    <button type="button" class="x" aria-label="Remove class">×</button>`;
+  if (row) {
+    const select = entry.querySelector("select");
+    if (row.column) {
+      entry.dataset.column = row.column;
+      select.options[0].textContent = "DO" + row.column;
+      select.value = "";
+    } else {
+      select.value = row.day;
+    }
+    const [start, end] = entry.querySelectorAll("input");
+    start.value = toTime(row.start);
+    end.value = toTime(row.end % 1440);
+  }
+  entry.querySelector("button").onclick = () => {
+    entry.remove();
+    $("photoaddrow").focus();
+  };
+  $("photorows").append(entry);
+  return entry;
+}
+
+function loadPhotoReader() {
+  if (window.Tesseract) return Promise.resolve(window.Tesseract);
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js";
+    script.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(Error("Photo reader unavailable"));
+    script.onerror = reject;
+    document.head.append(script);
+  });
+}
+
+let photoReview = null;
+$("photopick").onclick = () => $("photofile").click();
+$("photofile").onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+    showImportStatus("Choose a PNG, JPG, or WebP picture. For HEIC, try a screenshot.");
+    return;
+  }
+
+  showImportStatus("");
+  const review = { url: URL.createObjectURL(file), worker: null };
+  photoReview = review;
+  $("photopreview").src = review.url;
+  $("photopreview").closest("details").open = false;
+  $("photoname").value = "";
+  $("photorows").replaceChildren();
+  $("photomapping").hidden = true;
+  $("photomapping").replaceChildren();
+  $("photosave").disabled = $("photoaddrow").disabled = true;
+  $("photostatus").textContent = "Reading the picture…";
+  $("photodialog").showModal();
+
+  let worker;
+  try {
+    const reader = await loadPhotoReader();
+    if (photoReview !== review) return;
+    worker = await reader.createWorker("eng");
+    if (photoReview !== review) return;
+    review.worker = worker;
+    const { data } = await worker.recognize(file);
+    if (photoReview !== review) return;
+    const textRows = readTimetableText(data.text);
+    let rows = textRows;
+    if (!rows.length) {
+      try {
+        rows = await readDayOrderGrid(worker, file);
+      } catch {
+        // Unsupported grids can still be entered in the review.
+      }
+    }
+    if (photoReview !== review) return;
+    if (rows.some(row => row.column)) showDayOrderMapping(rows);
+    rows.forEach(addPhotoRow);
+    if (!rows.length) addPhotoRow();
+    $("photostatus").textContent = rows.some(row => row.column)
+      ? `Found ${rows.length} class blocks. Match each day order to a weekday, then check the times. Afternoon times were inferred from the order of the rows.`
+      : rows.length
+      ? `Found ${rows.length} possible ${rows.length === 1 ? "class" : "classes"}. Check each time against the photo.`
+      : "No complete day and time ranges were found. Enter the classes shown in the photo.";
+  } catch {
+    if (photoReview !== review) return;
+    $("photostatus").textContent = "Could not read this picture. You can enter the classes below or try a clearer screenshot.";
+    addPhotoRow();
+  } finally {
+    if (worker && (!review.worker || photoReview === review)) {
+      await worker.terminate().catch(() => {});
+    }
+    if (photoReview === review) {
+      review.worker = null;
+      $("photosave").disabled = $("photoaddrow").disabled = false;
+    }
+  }
+};
+
+function closePhotoReview() {
+  const review = photoReview;
+  if (!review) return;
+  photoReview = null;
+  review.worker?.terminate().catch(() => {});
+  URL.revokeObjectURL(review.url);
+  $("photopreview").removeAttribute("src");
+  $("photodialog").close();
+  $("photopick").focus();
+}
+
+$("photoaddrow").onclick = () => addPhotoRow().querySelector("select").focus();
+$("photocancel").onclick = closePhotoReview;
+$("photodialog").addEventListener("cancel", event => {
+  event.preventDefault();
+  closePhotoReview();
+});
+$("photosave").onclick = () => {
+  const name = $("photoname").value.trim();
+  if (!name) {
+    $("photostatus").textContent = "Enter a name for this timetable.";
+    $("photoname").focus();
+    return;
+  }
+  const rows = [];
+  for (const entry of $("photorows").children) {
+    const select = entry.querySelector("select");
+    const [from, until] = entry.querySelectorAll("input");
+    const day = select.value, start = toMin(from.value);
+    const end = start > 0 && until.value === "00:00" ? 1440 : toMin(until.value);
+    if (!ALL.includes(day) || !validInterval(start, end)) {
+      $("photostatus").textContent = `Check class ${rows.length + 1}. Choose a day and an end time after the start.`;
+      (day ? from : select).focus();
+      return;
+    }
+    rows.push({ day, start, end });
+  }
+  if (!rows.length) {
+    $("photostatus").textContent = "Add at least one class before importing the timetable.";
+    return;
+  }
+  setPeople([...people, { name, rows }]);
+  active = people.length - 1;
+  closePhotoReview();
+  refresh();
+  toast("Timetable added");
+};
+
 let pendingShare = null;
-function previewShare(peopleToImport) {
-  pendingShare = peopleToImport;
+function previewShare(peopleToImport, fromAddress = false) {
+  pendingShare = { people: peopleToImport, fromAddress };
   $("sharednames").textContent = peopleToImport.map(person => person.name).join(", ");
-  $("sharepreview").hidden = false;
-  $("shareadd").focus();
+  $("sharereplace").hidden = !people.length;
+  if (!$("sharepreview").open) $("sharepreview").showModal();
 }
 function finishShare(choice) {
   if (!pendingShare) return;
-  if (choice === "add") setPeople([...people, ...pendingShare]);
+  if (choice === "add") setPeople([...people, ...pendingShare.people]);
   if (choice === "replace") {
-    setPeople(pendingShare);
+    setPeople(pendingShare.people);
     active = 0;
   }
+  const fromAddress = pendingShare.fromAddress;
   pendingShare = null;
-  $("sharepreview").hidden = true;
-  if (location.hash.startsWith("#d=")) {
+  $("sharepreview").close();
+  if (fromAddress && location.hash.startsWith("#d=")) {
     // Clear the fragment so reloading does not offer the same import again.
     history.replaceState(null, "", "#");
   }
-  if (choice !== "cancel") refresh();
-  $("share").focus();
+  if (choice !== "cancel") {
+    if (!fromAddress) $("linkin").value = "";
+    refresh();
+  }
+  if (fromAddress) {
+    const focusTarget = people.length ? $("share") : $("addperson");
+    focusTarget.focus();
+  } else {
+    $("linkin").focus();
+  }
 }
 $("shareadd").onclick = () => finishShare("add");
 $("sharereplace").onclick = () => finishShare("replace");
 $("sharecancel").onclick = () => finishShare("cancel");
+$("sharepreview").addEventListener("cancel", event => {
+  event.preventDefault();
+  finishShare("cancel");
+});
 $("share").onclick = () => copy(location.href.split("#")[0] + "#d=" + encode(), "Share link copied");
 $("copy").onclick = () => copy(resultText(), "Free times copied");
 $("addlink").onclick = () => {
   const v = $("linkin").value, at = v.indexOf("#d="), added = at >= 0 ? decode(v.slice(at + 3)) : null;
   if (!added || !added.length) { toast("That doesn't look like a share link"); return; }
-  $("linkin").value = ""; previewShare(added);
+  previewShare(added);
 };
 
 // drag on the grid to add a class for the active person
@@ -463,6 +918,11 @@ board.addEventListener("pointermove", e => {
   if (!drag) return;
   drag.b = snap(e.clientY - drag.col.getBoundingClientRect().top); place();
 });
+board.addEventListener("pointercancel", () => {
+  if (!drag) return;
+  drag.ghost.remove();
+  drag = null;
+});
 board.addEventListener("pointerup", () => {
   if (!drag) return;
   const d = drag, a = Math.min(d.a, d.b), b = Math.max(d.a, d.b), base = +$("start").value * 60;
@@ -478,7 +938,7 @@ function load() {
   try {
     const d = JSON.parse(localStorage.getItem(KEY));
     if (!d || !Array.isArray(d.p)) return false;
-    setPeople(clean(d.p));
+    setPeople(updateSampleNames(clean(d.p)));
     if (d.start) $("start").value = d.start;
     if (d.end) $("end").value = d.end;
     if (d.min) $("min").value = d.min;
@@ -489,13 +949,23 @@ function load() {
   } catch (e) { return false; }
 }
 
+function reviewAddressLink() {
+  if (!location.hash.startsWith("#d=")) return;
+  const shared = decode(location.hash.slice(3));
+  if (shared?.length) {
+    showImportStatus("");
+    previewShare(shared, true);
+  } else {
+    showImportStatus("This share link could not be read.");
+  }
+}
+
 syncPills();
-const shared = location.hash.startsWith("#d=") ? decode(location.hash.slice(3)) : null;
 if (load()) { syncPills(); refresh(); }
-else if (shared && shared.length) refresh();
-else $("sample").click();
-if (shared && shared.length) previewShare(shared);
-else if (location.hash.startsWith("#d=")) showImportStatus("This share link could not be read.");
+else if (location.hash.startsWith("#d=")) refresh();
+else loadSample();
+reviewAddressLink();
+window.addEventListener("hashchange", reviewAddressLink);
 </script>
 </body>
 </html>
